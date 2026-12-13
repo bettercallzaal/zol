@@ -1,0 +1,29 @@
+# Harvest ideas plan
+
+Order: ORD-2252. Plan only; nothing posts without Zaal's go (the zol skill gate).
+
+All three fold into ZOL's draft-only loops. No new app. Casts post only through `scripts/post-event.js` approval.
+
+## 1. Song of the week cast (smallest)
+
+- Exists: `docs/WEEKLY_CURATOR_LOOP.md`, `capsules/zol-weekly-curator-v1.json`, `loops/weekly-curator-v1.manifest.json`, `src/handlers/weekly-curator.js`. It already picks the best find of the week and drafts a 280-char cast.
+- Smallest change: make the highlight step require one track link, and use "ZAO song of the week" as the draft's framing. Add a handler test.
+- Inputs: `~/zol/recent-casts.json` and Bonfire recall, both already used. No new key.
+- Done when: a dry run (`scripts/dl-dry-run-weekly-curator.js`) stages one draft naming a track, and Zaal approves it.
+- Risk: low. The loop is flag-gated off; the similarity guard may skip a week.
+
+## 2. Music NFT metadata to weekly playlist cast
+
+- Exists: `capsules/zol-music-curator-v1.json`, `loops/music-scout.manifest.json`, `loops/release-research.manifest.json`, `loops/curator-brief.manifest.json`. The weekly loop is the draft path. No chain reader exists in `src` or `src/adapters`.
+- Smallest change: one read-only adapter in `src/adapters/` that fetches token metadata (title, artist, audio URL) for a fixed list of ZAO contracts on ONE chain. Feed the results into the weekly curator as a candidate list, drafted as one playlist cast.
+- Inputs: chain choice (Base or Zora), contract list from Zaal, a public RPC or indexer. Whether a key is needed: UNVERIFIED.
+- Done when: a dry run drafts a playlist cast of up to 5 tracks from real metadata, with source links.
+- Risk: medium. Metadata formats vary; the capsule blocks `wallet.sign`, which must stay blocked (read-only).
+
+## 3. One curated link per member per day
+
+- Exists: `scripts/zol-zabal-watch.js` polls a channel through Neynar and tracks seen authors and per-day counts; `loops/zabal-channel-watch-v1.manifest.json` and `loops/zabal-submissions-watch-v1.manifest.json` wrap it.
+- Smallest change: a read-only collector that records one link per author per day from the chosen channel into state, with no replies.
+- Inputs: channel name from Zaal; the Neynar read key the watcher already uses (key stays in env, never in the repo).
+- Done when: a week of dry-run state shows one link per member per day and a count of members seen.
+- Risk: highest. Needs channel rules from Zaal, and members may not want links collected. The collector must not reply or cast.
