@@ -21,7 +21,7 @@ All three fold into ZOL's draft-only loops. No new app. Casts post only through 
 - Exists: `scripts/zol-zabal-watch.js` polls a channel through Neynar and tracks seen authors and per-day counts; `loops/zabal-channel-watch-v1.manifest.json` and `loops/zabal-submissions-watch-v1.manifest.json` wrap it.
 - Smallest change: a read-only collector that records one link per author per day from the chosen channel into state, with no replies.
 - Inputs: channel name from Zaal; the Neynar read key the watcher already uses (key stays in env, never in the repo).
-- Done when: a week of dry-run state shows one link per member per day and a count of members seen.
+- Done when: a week of dry-run state shows one link per member per day and a count of members seen. The one-week window is a proposed limit, not from any source; Zaal sets the real one with the channel rules.
 - Risk: highest. Needs channel rules from Zaal, and members may not want links collected. The collector must not reply or cast.
 
 ## 3. Music NFT metadata to weekly playlist cast
@@ -31,5 +31,5 @@ All three fold into ZOL's draft-only loops. No new app. Casts post only through 
 - Exists: `capsules/zol-music-curator-v1.json`, `loops/music-scout.manifest.json`, `loops/release-research.manifest.json`, `loops/curator-brief.manifest.json`. The weekly loop is the draft path. No chain reader exists in `src` or `src/adapters`.
 - Smallest change: one read-only adapter in `src/adapters/` that fetches token metadata (title, artist, audio URL) for a fixed list of ZAO contracts on ONE chain. Feed the results into the weekly curator as a candidate list, drafted as one playlist cast.
 - Inputs: chain choice (Base or Zora), contract list from Zaal, a public RPC or indexer. Whether a key is needed: UNVERIFIED.
-- Done when: a dry run drafts a playlist cast of up to 5 tracks from real metadata, with source links.
+- Done when: a dry run drafts a playlist cast of up to 5 tracks from real metadata, with source links. The five-track cap is a proposed limit, not from any source, picked to keep one cast short; Zaal can change it.
 - Risk: medium. Metadata formats vary; the capsule blocks `wallet.sign`, which must stay blocked (read-only).
