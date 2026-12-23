@@ -20,7 +20,7 @@ No new app. Ideas 1 and 3 fold into the weekly curator's draft path. Idea 2 is a
 
 - Exists: `scripts/zol-zabal-watch.js` polls a channel through Neynar and tracks seen authors and per-day counts; `loops/zabal-channel-watch-v1.manifest.json` and `loops/zabal-submissions-watch-v1.manifest.json` wrap it.
 - Smallest change: a new script, not yet written, that records one link per author per day from the chosen channel into its own state file. It borrows the watcher's polling pattern only.
-- Safety boundary: `scripts/zol-zabal-watch.js` posts replies when `ZABAL_WATCHER_LIVE=1`, so this collection does not extend, run or call it, and never sets that flag. The collector does not load `src/zol-lib.js` (which holds the write functions), has no cast or reply call, and has no live mode. A test must fail if any of that changes.
+- Safety boundary: `scripts/zol-zabal-watch.js` can post replies (it needs `ZABAL_WATCHER_LIVE=1`, and `src/zol-lib.js` also requires `ZOL_POSTING_ENABLED=true`), so this collection does not extend, run or call it, and never sets either flag. The collector does not load `src/zol-lib.js` (which holds the write functions), has no cast or reply call, and has no live mode. A test must fail if any of that changes.
 - Inputs: channel name from Zaal; a Neynar read key, supplied from outside the repo and never committed.
 - Done when: a week of dry-run state shows one link per member per day and a count of members seen. The one-week window is a proposed limit, not from any source; Zaal sets the real one with the channel rules.
 - Risk: highest. Needs channel rules from Zaal, and members may not want links collected. The collector must not reply or cast.
