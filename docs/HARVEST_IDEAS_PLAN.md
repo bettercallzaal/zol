@@ -2,7 +2,7 @@
 
 Order: ORD-2252. Plan only; nothing posts without Zaal's go (the human-approval gate: `src/approval-bridge.js`, with `scripts/post-event.js` as the posting path).
 
-All three fold into ZOL's draft-only loops. No new app. Casts post only through `scripts/post-event.js` approval.
+No new app. Ideas 1 and 3 fold into the weekly curator's draft path. Idea 2 is a separate read-only collector. Casts from this plan post only through `scripts/post-event.js` approval.
 
 ## 1. Song of the week cast (smallest)
 
@@ -16,11 +16,12 @@ All three fold into ZOL's draft-only loops. No new app. Casts post only through 
 
 ## 2. One curated link per member per day
 
-- Size: M. Extends the existing watcher state with one link per author per day, but needs channel rules from Zaal first.
+- Size: M. A new read-only collector with its own state, one link per author per day, but needs channel rules from Zaal first.
 
 - Exists: `scripts/zol-zabal-watch.js` polls a channel through Neynar and tracks seen authors and per-day counts; `loops/zabal-channel-watch-v1.manifest.json` and `loops/zabal-submissions-watch-v1.manifest.json` wrap it.
-- Smallest change: a read-only collector that records one link per author per day from the chosen channel into state, with no replies.
-- Inputs: channel name from Zaal; the Neynar read key the watcher already uses (key stays in env, never in the repo).
+- Smallest change: a new script, not yet written, that records one link per author per day from the chosen channel into its own state file. It borrows the watcher's polling pattern only.
+- Safety boundary: `scripts/zol-zabal-watch.js` posts replies when `ZABAL_WATCHER_LIVE=1`, so this collection does not extend, run or call it, and never sets that flag. The collector does not load `src/zol-lib.js` (which holds the write functions), has no cast or reply call, and has no live mode. A test must fail if any of that changes.
+- Inputs: channel name from Zaal; a Neynar read key, supplied from outside the repo and never committed.
 - Done when: a week of dry-run state shows one link per member per day and a count of members seen. The one-week window is a proposed limit, not from any source; Zaal sets the real one with the channel rules.
 - Risk: highest. Needs channel rules from Zaal, and members may not want links collected. The collector must not reply or cast.
 
