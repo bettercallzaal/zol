@@ -1,18 +1,23 @@
 # Harvest ideas plan
 
-Order: ORD-2252. Plan only; nothing posts without Zaal's go (the human-approval gate: `src/approval-bridge.js`, with `scripts/post-event.js` as the posting path).
+Order: ORD-2252. Plan only; nothing posts without Zaal's go (posting path: `scripts/post-event.js`).
 
-No new app. Ideas 1 and 3 fold into the weekly curator's draft path. Idea 2 is a separate read-only collector. Casts from this plan post only through `scripts/post-event.js` approval.
+No new app. Ideas 1 and 3 fold into the weekly curator's draft path. Idea 2 is a separate read-only collector. Casts from this plan post only when Zaal posts them through `scripts/post-event.js`.
 
-## 1. Song of the week cast (smallest)
+That script has no approval check of its own. The gate is that a person must start it for one draft, from the command line or with the Post button in `scripts/dashboard.js`, and `src/zol-lib.js` refuses to post unless `ZOL_POSTING_ENABLED=true`.
 
-- Size: S. A prompt tweak and one handler test on a loop that already exists.
+## 1. Song of the week cast (first)
 
-- Exists: `docs/WEEKLY_CURATOR_LOOP.md`, `capsules/zol-weekly-curator-v1.json`, `loops/weekly-curator-v1.manifest.json`, `src/handlers/weekly-curator.js`. It already picks the best find of the week and drafts a 280-char cast.
-- Smallest change: make the highlight step require one track link, and use "ZAO song of the week" as the draft's framing. Add a handler test.
-- Inputs: the bot's recent-casts state file (`recent-casts.json`) and Bonfire recall (`src/handlers/weekly-curator.js`, `bonfire-recall` source; the handler returns mock context today, so live recall is UNVERIFIED), both already used. No new key.
-- Done when: a dry run (`scripts/dl-dry-run-weekly-curator.js`) stages one draft naming a track, and Zaal approves it.
-- Risk: low. The loop is flag-gated off; the similarity guard may skip a week.
+- Size: M. The loop's steps exist, but they run on fixed samples, so real data has to be wired in before the song of the week framing means anything.
+
+- Exists: `docs/WEEKLY_CURATOR_LOOP.md`, `capsules/zol-weekly-curator-v1.json`, `loops/weekly-curator-v1.manifest.json`, `src/handlers/weekly-curator.js`.
+- Not real yet (all in `src/handlers/weekly-curator.js`): the recent casts, the Bonfire recall, the pick of the week and the draft text are all fixed samples. The draft is the same sentence, naming the same artist, every week. The staging step reports success but writes no draft file. `docs/WEEKLY_CURATOR_LOOP.md` lists the data wiring as "Phase 5 TODO".
+- First step: read the real `recent-casts.json`, pick from those casts, write the draft from the pick, and save it as a draft file `scripts/post-event.js` can read. If no real cast has a track and a link, stage nothing.
+- Gap in that file: `scripts/zol-daily.js` keeps only the last 24 casts, each as text and time, with no link field. The first step therefore also has to keep seven days of casts and the track link for each.
+- Then: make the highlight step require one track link, and use "ZAO song of the week" as the draft's framing. Add handler tests, including one that fails if the draft names a track that is not in the input casts.
+- Inputs: the bot's recent-casts state file (`recent-casts.json`). Bonfire recall is optional context; live recall is UNVERIFIED, and its fixed sample must not reach a draft. No new key for reading the file.
+- Done when: a dry run on the real `recent-casts.json` stages one draft naming a track that is in those casts, with its link, and Zaal approves it. Today's `scripts/dl-dry-run-weekly-curator.js` only exercises the fixed samples, so it has to change too.
+- Risk: medium. Until the first step is done, a draft would praise a track nobody picked, so no draft from this loop should be approved before then. The loop is flag-gated off. The similarity check is also a fixed sample today.
 
 ## 2. One curated link per member per day
 
@@ -27,9 +32,10 @@ No new app. Ideas 1 and 3 fold into the weekly curator's draft path. Idea 2 is a
 
 ## 3. Music NFT metadata to weekly playlist cast
 
+- Order: after idea 1. It feeds the same weekly loop, so it needs that loop working on real data first.
 - Size: L. A new read-only chain adapter, an open chain and contract choice, an unverified key need, and wiring into the curator.
 
-- Exists: `capsules/zol-music-curator-v1.json`, `loops/music-scout.manifest.json`, `loops/release-research.manifest.json`, `loops/curator-brief.manifest.json`. The weekly loop is the draft path. No chain reader exists in `src` or `src/adapters`.
+- Exists: `capsules/zol-music-curator-v1.json`, `loops/music-scout.manifest.json`, `loops/release-research.manifest.json`, `loops/curator-brief.manifest.json`. The weekly loop is the draft path once idea 1 is done. No chain reader exists in `src` or `src/adapters`.
 - Smallest change: one read-only adapter in `src/adapters/` that fetches token metadata (title, artist, audio URL) for a fixed list of ZAO contracts on ONE chain. Feed the results into the weekly curator as a candidate list, drafted as one playlist cast.
 - Inputs: chain choice (Base or Zora), contract list from Zaal, a public RPC or indexer. Whether a key is needed: UNVERIFIED.
 - Done when: a dry run drafts a playlist cast of up to 5 tracks from real metadata, with source links. The five-track cap is a proposed limit, not from any source, picked to keep one cast short; Zaal can change it.
